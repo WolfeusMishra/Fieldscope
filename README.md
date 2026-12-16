@@ -1,30 +1,31 @@
-# Fieldscope
+# Fieldscope and EagleOne
 
-Fieldscope is a browser based object detection and tracking demo. It connects to a webcam, detects common objects, draws labeled boxes, and assigns short lived tracking IDs across nearby frames.
+Fieldscope is a browser camera interface for object detection and tracking. EagleOne is its local inference engine, built on pretrained Darknet YOLOv3 and OpenCV DNN. It uses the original 80 COCO class labels. The model has not been retrained.
 
-## Run locally
+## Run EagleOne on localhost
 
-Camera access requires HTTPS or localhost. With Python installed, run:
+From the root of this repository, use Python 3.10 or newer:
 
-```bash
-python3 -m http.server 8000
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python server.py
 ```
 
-Then open [http://localhost:8000](http://localhost:8000), choose **Connect camera**, and allow camera access. Press **Start tracking** after the camera preview appears.
+On Windows, use `.venv\Scripts\activate` instead of the `source` command. The first launch downloads the 248 MB weights file from the URL in `Yolo/Download yolov3.weights.txt`. You can also place a copy of `yolov3.weights` inside `Yolo/` before launching. The server reuses the file on later runs.
 
-The app loads TensorFlow.js and COCO-SSD from jsDelivr when opened, so an internet connection is needed the first time. Inference runs in the browser. Camera video is not uploaded or recorded.
+Open [http://localhost:8000](http://localhost:8000), click **Connect camera**, allow access, and click **Start tracking**. Use `python server.py --port 8001` if port 8000 is busy. The server binds to the loopback interface. Camera frames are sent only to that local process and are handled in memory.
 
-## What it includes
+| File | Purpose |
+| --- | --- |
+| `EagleOne.py` | Loads YOLOv3, runs inference, and removes overlapping duplicate boxes |
+| `server.py` | Serves the UI, downloads weights, and exposes the local inference endpoint |
+| `Yolo/yolov3.cfg` | Darknet model configuration |
+| `Yolo/coco.names` | COCO class names in model order |
+| `Yolo/Download yolov3.weights.txt` | Official pretrained weights URL |
+| `app.js` | Camera controls, detection overlays, and session tracking IDs |
 
-- Camera selection and reconnect controls
-- Live object detection with confidence labels
-- Consistent IDs for objects across nearby frames
-- Sensitivity and object category controls
-- Live counts, detected types, and approximate processing rate
-- Responsive interface for desktop and mobile screens
+The configuration and labels come from [Darknet](https://github.com/pjreddie/darknet). The original project folder contained empty placeholders for the configuration, labels, and notebook, so this repository uses the upstream configuration and labels and implements inference in Python.
 
-## Notes
-
-Detection uses the COCO-SSD Lite MobileNet model. It recognizes common COCO object classes. Tracking IDs use frame to frame position matching, so an ID can change when objects cross, disappear, or move rapidly. IDs are only meaningful within one session.
-
-For a deployed version, host the static files on an HTTPS enabled site. The browser will ask the user to grant camera access.
+The [GitHub Pages demo](https://wolfeusmishra.github.io/Fieldscope/) uses COCO-SSD in the browser because static hosting cannot run the EagleOne Python server. Track IDs can change when objects overlap, leave view, or move quickly.
