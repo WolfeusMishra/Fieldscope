@@ -1,5 +1,7 @@
 # Fieldscope and EagleOne
 
+**Free to use · Proprietary software.** You may use the app and its authorized releases at no charge. All rights to the original code and project materials are reserved. See the [license](LICENSE).
+
 Fieldscope is a browser camera interface for object detection and tracking. EagleOne is its local inference engine, built on pretrained Darknet YOLOv3 and OpenCV DNN. It uses the original 80 COCO class labels. The model has not been retrained.
 
 ## Run EagleOne on localhost
