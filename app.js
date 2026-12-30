@@ -5,19 +5,9 @@ const capture = document.createElement('canvas');
 
 async function loadDetector() {
   if (!localMode) {
-    for (const url of [
-      'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js',
-      'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js',
-    ]) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = url;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
-    }
-    return cocoSsd.load({base: 'lite_mobilenet_v2'});
+    const browser = await import('./detector.js');
+    const detector = await browser.loadDetector();
+    return {detect: (source, limit, confidence) => browser.detect(detector, source, confidence)};
   }
 
   const status = await fetch('/api/model');
